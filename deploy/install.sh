@@ -2,16 +2,22 @@
 set -Eeuo pipefail
 
 [[ $EUID -eq 0 ]] || { echo 'Run this installer as root or with sudo.' >&2; exit 1; }
-domain="${INVITATION_DOMAIN:-samarthwedsapurva.publicvm.com}"
+site="${INVITATION_SITE:-wedding}"
+case "$site" in
+  wedding) default_domain='samarthwedsapurva.publicvm.com'; dist_dir='dist'; site_id='wedding-invitation' ;;
+  ring) default_domain='samarthapurva.publicvm.com'; dist_dir='ring-ceremony/dist'; site_id='ring-ceremony-invitation' ;;
+  *) echo 'INVITATION_SITE must be wedding or ring.' >&2; exit 1 ;;
+esac
+domain="${INVITATION_DOMAIN:-$default_domain}"
 [[ "$domain" =~ ^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$ && "$domain" == *.* ]] || { echo 'Invalid domain name.' >&2; exit 1; }
 port=80
 for tool in nginx systemctl curl ss; do command -v "$tool" >/dev/null || { echo "Required command missing: $tool. No server changes made." >&2; exit 1; }; done
 systemctl is-active --quiet nginx || { echo 'Nginx must already be running. No server changes made.' >&2; exit 1; }
 nginx -t
 source_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-test -f "$source_dir/dist/index.html" && test -f "$source_dir/dist/invitation.js" || { echo 'Invitation files missing.' >&2; exit 1; }
-base='/var/www/wedding-invitation'
-config='/etc/nginx/conf.d/wedding-invitation.conf'
+test -f "$source_dir/$dist_dir/index.html" && test -f "$source_dir/$dist_dir/invitation.js" || { echo 'Invitation files missing.' >&2; exit 1; }
+base="/var/www/$site_id"
+config="/etc/nginx/conf.d/$site_id.conf"
 marker='# Managed by WeddingInvitation deploy/install.sh'
 if [[ -e "$config" ]] && ! grep -Fxq "$marker" "$config"; then echo 'A different Nginx config already uses the destination filename. Stopping.' >&2; exit 1; fi
 loaded_config="$(nginx -T 2>&1)"
@@ -25,7 +31,7 @@ if [[ -e "$base/current" && ! -L "$base/current" ]]; then echo 'current is not a
 release="$base/releases/$(date -u +%Y%m%dT%H%M%SZ)-$$"
 install -d -m 755 "$release" "$base/backups"
 touch "$base/.invitation-managed"
-cp -R "$source_dir/dist/." "$release/"
+cp -R "$source_dir/$dist_dir/." "$release/"
 find "$release" -type d -exec chmod 755 {} +
 find "$release" -type f -exec chmod 644 {} +
 release_id="$(basename "$release")"

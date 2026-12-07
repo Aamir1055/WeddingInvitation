@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 [[ $EUID -eq 0 ]] || { echo 'Run as root or with sudo.' >&2; exit 1; }
-domain="${INVITATION_DOMAIN:-samarthwedsapurva.publicvm.com}"
+site="${INVITATION_SITE:-wedding}"
+case "$site" in
+  wedding) default_domain='samarthwedsapurva.publicvm.com'; dist_dir='dist'; site_id='wedding-invitation' ;;
+  ring) default_domain='samarthapurva.publicvm.com'; dist_dir='ring-ceremony/dist'; site_id='ring-ceremony-invitation' ;;
+  *) echo 'INVITATION_SITE must be wedding or ring.' >&2; exit 1 ;;
+esac
+domain="${INVITATION_DOMAIN:-$default_domain}"
 [[ "$domain" =~ ^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$ && "$domain" == *.* ]] || { echo 'Invalid domain.' >&2; exit 1; }
-config='/etc/nginx/conf.d/wedding-invitation.conf'
-base='/var/www/wedding-invitation'
+config="/etc/nginx/conf.d/$site_id.conf"
+base="/var/www/$site_id"
 marker='# Managed by WeddingInvitation deploy/install.sh'
 grep -Fxq "$marker" "$config" && grep -Fq "server_name $domain;" "$config" || { echo 'Run deploy/install.sh successfully first.' >&2; exit 1; }
 test -f "$base/current/deployment-id.txt" || { echo 'Wedding release is missing.' >&2; exit 1; }
@@ -58,13 +64,13 @@ done
 [[ "$ready" == true ]] || { echo 'HTTPS certificate or release validation failed.' >&2; false; }
 trap - ERR
 install -d -m 755 /etc/letsencrypt/renewal-hooks/deploy
-hook='/etc/letsencrypt/renewal-hooks/deploy/wedding-invitation-reload.sh'
-if [[ -e "$hook" ]] && ! grep -Fq '# WeddingInvitation certificate reload' "$hook"; then
+hook="/etc/letsencrypt/renewal-hooks/deploy/$site_id-reload.sh"
+if [[ -e "$hook" ]] && ! grep -Fq "# WeddingInvitation certificate reload" "$hook"; then
   echo 'Existing renewal hook left unchanged; arrange Nginx reload after renewal.' >&2
 else
   cat > "$hook" <<EOF
 #!/bin/sh
-# WeddingInvitation certificate reload
+# WeddingInvitation certificate reload ($site_id)
 case " \$RENEWED_DOMAINS " in
   *" $domain "*) nginx -t && systemctl reload nginx ;;
 esac

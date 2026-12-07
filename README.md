@@ -48,3 +48,16 @@ The installer creates versioned releases in `/var/www/wedding-invitation/release
 ## Assets
 
 The opening video and floral backgrounds come from the user-supplied Royal Grace reference. The couple illustration was generated for this invitation; see `ARTWORK.md`. Music is a locally synthesized instrumental loop. No guest responses or personal credentials are collected.
+
+## Ring Ceremony & Sangeet card
+
+A separate card for the Ring Ceremony & Sangeet Sandhya (Monday, 8 February 2027, 5:00 PM, Paradise Banquet Lawn) lives in `ring-ceremony/dist/`. It is served at **samarthapurva.publicvm.com** as its own Nginx site (`/etc/nginx/conf.d/ring-ceremony-invitation.conf`, files in `/var/www/ring-ceremony-invitation`), leaving the wedding site untouched. Point its DNS A record to `136.244.85.226`, then:
+
+```bash
+cd /root/WeddingInvitation
+git pull
+INVITATION_SITE=ring bash deploy/install.sh
+INVITATION_SITE=ring bash deploy/https.sh
+```
+
+Without `INVITATION_SITE`, the scripts deploy the wedding card exactly as before.
