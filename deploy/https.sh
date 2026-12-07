@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 [[ $EUID -eq 0 ]] || { echo 'Run as root or with sudo.' >&2; exit 1; }
-domain="${INVITATION_DOMAIN:-maazwedstoshiba.work.gd}"
+domain="${INVITATION_DOMAIN:-samarthwedsapurva.publicvm.com}"
 [[ "$domain" =~ ^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$ && "$domain" == *.* ]] || { echo 'Invalid domain.' >&2; exit 1; }
 config='/etc/nginx/conf.d/wedding-invitation.conf'
 base='/var/www/wedding-invitation'

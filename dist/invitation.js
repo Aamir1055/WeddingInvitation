@@ -1,9 +1,9 @@
 // Confirmed details supplied by the family.
-const wedding = { groom: 'Maaz Khan', bride: 'Taushiba Khan', date: '2026-11-16T08:00:00+05:30', endDate: '2026-11-16T17:00:00+05:30', timeZone: 'Asia/Kolkata', venue: 'Gaus Pur, Mahul', address: 'Azamgarh, Uttar Pradesh, India' };
+const wedding = { groom: 'Samarth', bride: 'Apurva', date: '2027-02-10T08:30:00+05:30', endDate: '2027-02-10T23:00:00+05:30', timeZone: 'Asia/Kolkata', venue: 'Korakendra Ground No. 2', address: 'Borivali (West), Mumbai - 400092' };
 const $ = id => document.getElementById(id);
 document.querySelectorAll('[data-groom]').forEach(el => el.textContent = wedding.groom);
 document.querySelectorAll('[data-bride]').forEach(el => el.textContent = wedding.bride);
-document.title = `${wedding.groom} & ${wedding.bride} · Walima Invitation`;
+document.title = `${wedding.groom} & ${wedding.bride} · Wedding Invitation`;
 const date = new Date(wedding.date);
 const fmt = options => new Intl.DateTimeFormat('en-GB', { timeZone: wedding.timeZone, ...options }).format(date);
 $('weekday').textContent = fmt({ weekday: 'long' }).toUpperCase();
@@ -11,10 +11,7 @@ $('day').textContent = fmt({ day: 'numeric' });
 $('month').textContent = fmt({ month: 'long', year: 'numeric' }).toUpperCase();
 const time = fmt({ hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
 const endTime = new Intl.DateTimeFormat('en-GB', { timeZone: wedding.timeZone, hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(wedding.endDate)).toUpperCase();
-$('time').textContent = `${time} - ${endTime}`;
-$('venue-name').textContent = wedding.venue;
-$('venue-address').textContent = wedding.address;
-$('venue-date').textContent = `${fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · ${time} - ${endTime} (IST)`;
+$('time').textContent = `${time} onwards`;
 const video = $('opening'); let opened = false, openingTimer, videoFailed = false;
 function showNames() { $('couple').classList.add('visible'); $('couple').setAttribute('aria-hidden', 'false'); $('scroll').hidden = false; }
 function useOpeningFallback() {
@@ -62,8 +59,13 @@ canvas.addEventListener('pointercancel',()=>{scratching=false;lastPoint=null;});
 $('reveal-date').addEventListener('click',revealDate);
 canvas.addEventListener('click',e=>{if(e.detail===1 && !revealed && lastPoint===null) revealDate();});
 new ResizeObserver(paintScratch).observe($('scratch'));
-$('calendar').addEventListener('click',()=>{const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z/,'Z');const escape=s=>s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Walima Invitation//EN','BEGIN:VEVENT',`UID:${stamp(date)}-wedding@invitation.local`,`DTSTAMP:${stamp(new Date())}`,`DTSTART:${stamp(date)}`,`DTEND:${stamp(new Date(wedding.endDate))}`,`SUMMARY:${escape(wedding.groom+' & '+wedding.bride+' Walima')}`,`LOCATION:${escape(wedding.venue+', '+wedding.address)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');const url=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Maaz-Khan-and-Taushiba-Khan-Walima.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$('calendar').addEventListener('click',()=>{const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z/,'Z');const escape=s=>s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wedding Invitation//EN','BEGIN:VEVENT',`UID:${stamp(date)}-wedding@invitation.local`,`DTSTAMP:${stamp(new Date())}`,`DTSTART:${stamp(date)}`,`DTEND:${stamp(new Date(wedding.endDate))}`,`SUMMARY:${escape(wedding.groom+' & '+wedding.bride+' Wedding')}`,`LOCATION:${escape(wedding.venue+', '+wedding.address)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');const url=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Samarth-and-Apurva-Wedding.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 // A quiet, original instrumental loop, synthesized locally without external audio requests.
 let audio, timer, playing=false;
 function melody() { const notes=[261.63,329.63,392,523.25,440,392,329.63,293.66]; notes.forEach((frequency,i)=>{const osc=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime+i*.65;osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.055,start+.03);gain.gain.exponentialRampToValueAtTime(.001,start+1.8);osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+1.9);}); }
 $('music').addEventListener('click',async()=>{try{audio ||= new(window.AudioContext||window.webkitAudioContext)();if(playing){clearInterval(timer);await audio.suspend();playing=false;}else{await audio.resume();melody();timer=setInterval(melody,5200);playing=true;}$('music').setAttribute('aria-pressed',String(playing));$('music').setAttribute('aria-label',playing?'Pause background music':'Play background music');$('music').title=playing?'Pause background music':'Play background music';}catch{$('status').textContent='Music is unavailable in this browser.';setTimeout(()=>$('status').textContent='',3500);}});
+// Music on by default: browsers block sound until the guest interacts, so start it on the first tap/click/key anywhere.
+function autoStartMusic(e){ if(e && e.target && e.target.closest && e.target.closest('#music')) { removeAuto(); return; } removeAuto(); if(!playing) $('music').click(); }
+function removeAuto(){ ['pointerdown','keydown','touchstart'].forEach(t=>document.removeEventListener(t,autoStartMusic,true)); }
+['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,autoStartMusic,true));
+(async()=>{ try{ audio ||= new(window.AudioContext||window.webkitAudioContext)(); if(audio.state==='running'){ melody(); timer=setInterval(melody,5200); playing=true; $('music').setAttribute('aria-pressed','true'); removeAuto(); } }catch{} })();

@@ -1,10 +1,11 @@
-# Maaz Khan & Taushiba Khan — Walima Invitation
+# Samarth & Apurva — Wedding Invitation
 
-A responsive floral invitation with an animated opening, Urdu and English invitation letters, a couple illustration, scratch-to-reveal date, countdown, and calendar download.
+A responsive floral wedding invitation with an animated opening, couple illustrations, scratch-to-reveal date, countdown, and calendar download.
 
-**Walima:** Monday, 16 November 2026, 8:00 AM–5:00 PM IST.  
-**Venue:** Gaus Pur, Mahul, Azamgarh, Uttar Pradesh, India.  
-**Host:** Muhammad Ashfaq Khan.
+**Ring Ceremony & Sangeet Sandhya:** Monday, 8 February 2027, 5:00 PM — Paradise Banquet Lawn, Borivali (West), Mumbai.  
+**Wedding & Reception:** Wednesday, 10 February 2027, from 8:30 AM — Korakendra Ground No. 2, Borivali (West), Mumbai.
+
+Couple illustration: Indian Wedding Couple PNGs by Vecteezy (https://www.vecteezy.com/free-png/indian-wedding-couple).
 
 ## Preview
 
@@ -16,7 +17,7 @@ Names, dates and venue are configured in `dist/invitation.js`. Text and fallback
 
 ## Ubuntu server deployment
 
-The installer expects an existing, running Nginx installation. It creates a separate virtual host for **maazwedstoshiba.work.gd** on port 80 and leaves other sites untouched. DNS must point to `136.244.85.226`. If UFW is active, it permits HTTP. A different domain can be supplied through `INVITATION_DOMAIN`.
+The installer expects an existing, running Nginx installation. It creates a separate virtual host for **samarthwedsapurva.publicvm.com** on port 80 and leaves other sites untouched. DNS must point to `136.244.85.226`. If UFW is active, it permits HTTP. A different domain can be supplied through `INVITATION_DOMAIN`.
 
 From the authenticated server terminal:
 
@@ -26,13 +27,13 @@ cd /root/WeddingInvitation
 bash deploy/install.sh
 ```
 
-Once the script reports success, visit `http://maazwedstoshiba.work.gd`. Then enable HTTPS:
+Once the script reports success, visit `http://samarthwedsapurva.publicvm.com`. Then enable HTTPS:
 
 ```bash
 bash deploy/https.sh
 ```
 
-This requires Certbot and prompts for an email address and certificate service terms acceptance. It uses webroot validation rather than the Nginx plugin: only `wedding-invitation.conf` is changed. It does not edit the shared nginx.conf, other virtual hosts, or firewall rules. A graceful Nginx reload applies the tested wedding configuration without restarting the service. The secure URL is `https://maazwedstoshiba.work.gd`. A provider-level firewall must permit ports 80 and 443. Subsequent invitation deployments preserve the domain's HTTPS configuration.
+This requires Certbot and prompts for an email address and certificate service terms acceptance. It uses webroot validation rather than the Nginx plugin: only `wedding-invitation.conf` is changed. It does not edit the shared nginx.conf, other virtual hosts, or firewall rules. A graceful Nginx reload applies the tested wedding configuration without restarting the service. The secure URL is `https://samarthwedsapurva.publicvm.com`. A provider-level firewall must permit ports 80 and 443. Subsequent invitation deployments preserve the domain's HTTPS configuration.
 
 For subsequent updates:
 

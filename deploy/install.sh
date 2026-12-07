@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 [[ $EUID -eq 0 ]] || { echo 'Run this installer as root or with sudo.' >&2; exit 1; }
-domain="${INVITATION_DOMAIN:-maazwedstoshiba.work.gd}"
+domain="${INVITATION_DOMAIN:-samarthwedsapurva.publicvm.com}"
 [[ "$domain" =~ ^[a-zA-Z0-9]([a-zA-Z0-9.-]*[a-zA-Z0-9])?$ && "$domain" == *.* ]] || { echo 'Invalid domain name.' >&2; exit 1; }
 port=80
 for tool in nginx systemctl curl ss; do command -v "$tool" >/dev/null || { echo "Required command missing: $tool. No server changes made." >&2; exit 1; }; done
