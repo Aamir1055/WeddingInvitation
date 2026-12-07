@@ -60,12 +60,15 @@ $('reveal-date').addEventListener('click',revealDate);
 canvas.addEventListener('click',e=>{if(e.detail===1 && !revealed && lastPoint===null) revealDate();});
 new ResizeObserver(paintScratch).observe($('scratch'));
 $('calendar').addEventListener('click',()=>{const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z/,'Z');const escape=s=>s.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ring Ceremony Invitation//EN','BEGIN:VEVENT',`UID:${stamp(date)}-wedding@invitation.local`,`DTSTAMP:${stamp(new Date())}`,`DTSTART:${stamp(date)}`,`DTEND:${stamp(new Date(wedding.endDate))}`,`SUMMARY:${escape(wedding.groom+' & '+wedding.bride+' Ring Ceremony & Sangeet')}`,`LOCATION:${escape(wedding.venue+', '+wedding.address)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');const url=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Samarth-and-Apurva-Ring-Ceremony.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-// A quiet, original instrumental loop, synthesized locally without external audio requests.
-let audio, timer, playing=false;
-function melody() { const notes=[261.63,329.63,392,523.25,440,392,329.63,293.66]; notes.forEach((frequency,i)=>{const osc=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime+i*.65;osc.type='sine';osc.frequency.value=frequency;gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(.055,start+.03);gain.gain.exponentialRampToValueAtTime(.001,start+1.8);osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+1.9);}); }
-$('music').addEventListener('click',async()=>{try{audio ||= new(window.AudioContext||window.webkitAudioContext)();if(playing){clearInterval(timer);await audio.suspend();playing=false;}else{await audio.resume();melody();timer=setInterval(melody,5200);playing=true;}$('music').setAttribute('aria-pressed',String(playing));$('music').setAttribute('aria-label',playing?'Pause background music':'Play background music');$('music').title=playing?'Pause background music':'Play background music';}catch{$('status').textContent='Music is unavailable in this browser.';setTimeout(()=>$('status').textContent='',3500);}});
-// Music on by default: browsers block sound until the guest interacts, so start it on the first tap/click/key anywhere.
-function autoStartMusic(e){ if(e && e.target && e.target.closest && e.target.closest('#music')) { removeAuto(); return; } removeAuto(); if(!playing) $('music').click(); }
-function removeAuto(){ ['pointerdown','keydown','touchstart'].forEach(t=>document.removeEventListener(t,autoStartMusic,true)); }
-['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,autoStartMusic,true));
-(async()=>{ try{ audio ||= new(window.AudioContext||window.webkitAudioContext)(); if(audio.state==='running'){ melody(); timer=setInterval(melody,5200); playing=true; $('music').setAttribute('aria-pressed','true'); removeAuto(); } }catch{} })();
+// Background song (assets/music.mp3), always on and looped. There is no music button.
+// Browsers block sound until the guest's first tap/click/key, so it starts at that moment
+// (immediately, if the browser allows it). It pauses when the tab is hidden and resumes on return.
+const song = new Audio(new URL('assets/music.mp3?v=1', document.currentScript?.src || location.href).href);
+song.loop = true; song.preload = 'auto'; song.volume = 0.7;
+let playing = false;
+const unlockEvents = ['pointerdown','touchstart','keydown','click'];
+function removeAuto(){ unlockEvents.forEach(t=>document.removeEventListener(t,startSong,true)); }
+async function startSong(){ if (playing) return; try { await song.play(); playing = true; removeAuto(); } catch {} }
+unlockEvents.forEach(t=>document.addEventListener(t,startSong,true));
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) song.pause(); else if (playing) song.play().catch(()=>{}); });
+startSong();
